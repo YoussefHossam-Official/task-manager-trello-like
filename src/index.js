@@ -1,0 +1,20 @@
+import express from 'express';
+import dotenv from 'dotenv';
+import morgan from 'morgan';
+import cors from 'cors';
+import { connectDB } from './config/db.js';
+import boardRoutes from './routes/boardRoutes.js';
+import { notFound, errorHandler } from './middleware/errors.js';
+dotenv.config();
+const app = express();
+app.use(cors());
+app.use(morgan('dev'));
+app.use(express.json());
+app.get('/', (req,res)=> res.json({status:'ok', service:'task-manager'}));
+app.use('/api/boards', boardRoutes);
+app.use(notFound);
+app.use(errorHandler);
+const PORT = process.env.PORT || 6001;
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) { console.error('Missing MONGO_URI'); process.exit(1); }
+connectDB(MONGO_URI).then(()=> app.listen(PORT, ()=> console.log(`Task manager running ${PORT}`))).catch(e=> { console.error(e); process.exit(1); });
